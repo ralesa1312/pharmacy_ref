@@ -1,0 +1,11 @@
+- name: Deploy BigQuery Infrastructure
+  hosts: localhost
+  connection: local
+
+  vars:
+    gcp_project: "mon-projet-gcp"
+    bigquery_dataset: "model_store"
+    bigquery_table: "ml_models"
+
+  roles:
+    - bigquery-config

@@ -1,0 +1,17 @@
+[project]
+name = "pharmacy-ref"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "langchain",
+    "google-cloud-bigquery",
+    "pandas",
+    "python-dotenv",
+]
+
+[tool.uv]
+dev-dependencies = [
+    "ruff",
+]
