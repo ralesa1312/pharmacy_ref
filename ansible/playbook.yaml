@@ -1,0 +1,41 @@
+---
+- name: Deploy Pharmacy Ref App
+  hosts: all
+  become: yes
+  vars:
+    app_dir: "/opt/pharmacy_ref"
+    # La clé sera passée en extra-var lors de l'exécution
+    bq_key_content: "{{ bq_service_account_key }}" 
+
+  tasks:
+    - name: Update and install base packages
+      apt:
+        name: [python3, python3-pip, git]
+        update_cache: yes
+
+    - name: Install uv (modern python manager)
+      shell: curl -LsSf https://astral.sh/uv/install.sh | sh
+      args:
+        creates: ~/.cargo/bin/uv
+
+    - name: Create app directory
+      file:
+        path: "{{ app_dir }}"
+        state: directory
+        mode: '0755'
+
+    - name: Deploy BigQuery Credentials
+      copy:
+        content: "{{ bq_key_content | b64decode }}"
+        dest: "{{ app_dir }}/gcp-key.json"
+        mode: '0600'
+
+    - name: Sync source code
+      copy:
+        src: ../src/
+        dest: "{{ app_dir }}/src/"
+
+    - name: Install dependencies with uv
+      shell:
+        cmd: "uv sync"
+        chdir: "{{ app_dir }}"
